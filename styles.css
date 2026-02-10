@@ -1,0 +1,251 @@
+/* GB/T 9704-2012 CSS Implementation */
+
+/* 预览时的阴影和间距 */
+@media screen {
+    #paper-container {
+        padding: 40px;
+        background: #e2e8f0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .page {
+        box-shadow: 0 0 20px rgba(0,0,0,0.2);
+        margin-bottom: 20px;
+        flex-shrink: 0;
+    }
+}
+
+/* 打印时的样式 */
+@media print {
+    .no-print {
+        display: none !important;
+    }
+    body {
+        background: white;
+    }
+    #paper-container {
+        padding: 0;
+        background: transparent;
+    }
+    .page {
+        box-shadow: none;
+        margin: 0;
+        width: 100%;
+        height: 100%;
+    }
+}
+
+@font-face {
+    font-family: 'XiaoBiaoSong';
+    src: local('方正小标宋简体'), 
+         local('FZXiaoBiaoSong-B05S'), 
+         local('小标宋'), 
+         local('SentyWanda'), /* 一些替代字体的名称 */
+         local('SimSun-ExtB'); /* 最后的宋体备选 */
+}
+
+@font-face {
+    font-family: 'FangSong';
+    src: local('仿宋'), local('FangSong'), local('SimSun-ExtB');
+}
+
+@font-face {
+    font-family: 'HeiTi';
+    src: local('黑体'), local('SimHei');
+}
+
+@font-face {
+    font-family: 'KaiTi';
+    src: local('楷体'), local('KaiTi');
+}
+
+:root {
+    --page-width: 210mm;
+    --page-height: 297mm;
+    --margin-top: 37mm;
+    --margin-bottom: 35mm;
+    --margin-left: 28mm;
+    --margin-right: 26mm;
+    
+    /* 3号字约为 15.75pt (21px) */
+    --font-size-main: 15.75pt; 
+    --line-height: 1.56; 
+    
+    --red-color: #ff0000;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: #f0f2f5;
+}
+
+.page {
+    width: var(--page-width);
+    height: var(--page-height);
+    padding: var(--margin-top) var(--margin-right) var(--margin-bottom) var(--margin-left);
+    box-sizing: border-box;
+    background: white;
+    font-family: 'FangSong', serif;
+    font-size: var(--font-size-main);
+    line-height: var(--line-height);
+    color: black;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 版头区域 */
+.header-section {
+    position: relative;
+    height: 70mm; /* 版头固定高度 */
+    display: flex;
+    flex-direction: column;
+}
+
+.top-meta {
+    font-family: 'HeiTi', sans-serif;
+    font-size: 14pt;
+    height: 20mm;
+}
+
+.red-head-title {
+    color: var(--red-color);
+    font-family: 'XiaoBiaoSong', 'STSong', 'SimSun', serif;
+    font-size: 55pt; 
+    text-align: center;
+    line-height: 1.2;
+    letter-spacing: 1mm;
+    font-weight: bold; /* 小标宋通常较粗 */
+    margin-bottom: 5mm;
+    padding-top: 10mm;
+}
+
+.red-line-container {
+    margin-top: auto;
+    text-align: center;
+}
+
+.doc-no {
+    font-family: 'FangSong';
+    font-size: 16pt;
+    margin-bottom: 2mm;
+}
+
+.red-line {
+    border: 0;
+    border-top: 1.2mm solid var(--red-color);
+    margin: 0;
+}
+
+/* 主体区域 */
+.body-section {
+    margin-top: 10mm;
+}
+
+.doc-title {
+    font-family: 'XiaoBiaoSong', 'STSong', 'SimSun', serif;
+    font-size: 22pt;
+    text-align: center;
+    line-height: 1.4;
+    margin-bottom: 15mm;
+    padding: 0 10mm;
+    font-weight: bold;
+}
+
+.doc-receiver {
+    margin-bottom: 5mm;
+    text-align: left;
+    font-family: 'KaiTi', 'FangSong', serif;
+}
+
+.doc-content {
+    text-indent: 2em;
+    text-align: justify;
+    line-height: 28pt;
+}
+
+.signature-section {
+    margin-top: 20mm;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    position: relative;
+    padding-right: 10mm;
+}
+
+.doc-signer {
+    font-family: 'FangSong';
+    margin-bottom: 2mm;
+    min-width: 60mm;
+    text-align: center;
+    z-index: 2;
+}
+
+.doc-date {
+    font-family: 'FangSong';
+    min-width: 60mm;
+    text-align: center;
+    z-index: 2;
+}
+
+/* 电子印章样式 */
+.seal-container {
+    position: absolute;
+    right: 15mm;
+    top: -15mm;
+    width: 40mm;
+    height: 40mm;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.85;
+}
+
+.seal-svg {
+    width: 100%;
+    height: 100%;
+}
+
+.signature-with-seal {
+    margin-top: 30mm; /* 启用印章时增加间距 */
+}
+
+.date-under-seal {
+    margin-top: 5mm; /* 日期移动到印章下方的间距 */
+}
+
+/* 版记区域 */
+.footer-section {
+    position: absolute;
+    bottom: var(--margin-bottom);
+    left: var(--margin-left);
+    right: var(--margin-right);
+    border-top: 0.5mm solid black;
+    border-bottom: 0.5mm solid black;
+    padding: 2mm 0;
+    font-size: 14pt;
+}
+
+.copy-to {
+    border-bottom: 0.2mm solid black;
+    padding-bottom: 1mm;
+    margin-bottom: 1mm;
+}
+
+.print-info {
+    display: flex;
+    justify-content: space-between;
+}
+
+.page-number {
+    position: absolute;
+    bottom: 15mm;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-family: 'FangSong';
+    font-size: 14pt;
+}
+

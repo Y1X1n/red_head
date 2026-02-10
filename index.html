@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>党政机关公文格式生成器 (GB/T 9704-2012)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col md:flex-row">
+    <!-- 左侧表单区域 -->
+    <aside class="w-full md:w-1/3 p-6 bg-white shadow-lg overflow-y-auto max-h-screen no-print">
+        <h1 class="text-2xl font-bold mb-6 text-red-600">红头文件生成器</h1>
+        <p class="text-sm text-gray-500 mb-6">基于 GB/T 9704-2012 国家标准</p>
+        
+        <form id="doc-form" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700">发文机关标志 (红头文字)</label>
+                <input type="text" id="input-header" placeholder="例如：中共中央办公厅" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm p-2 border">
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">份号</label>
+                    <input type="text" id="input-serial" placeholder="000001" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm p-2 border">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">紧急程度</label>
+                    <select id="input-urgency" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm p-2 border">
+                        <option value="">(无)</option>
+                        <option value="特急">特急</option>
+                        <option value="加急">加急</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700">发文字号</label>
+                <input type="text" id="input-doc-no" placeholder="中办发〔2024〕1号" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm p-2 border">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700">公文标题</label>
+                <input type="text" id="input-title" placeholder="关于进一步规范公文格式的通知" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm p-2 border">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700">主送机关</label>
+                <input type="text" id="input-receiver" placeholder="各省、自治区、直辖市党委：" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm p-2 border">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700">正文内容</label>
+                <textarea id="input-content" rows="10" placeholder="请输入正文内容..." class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm p-2 border"></textarea>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700">发文机关署名</label>
+                <input type="text" id="input-signer" placeholder="中共中央办公厅" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm p-2 border">
+            </div>
+
+            <div class="space-y-2">
+                <label class="flex items-center space-x-2">
+                    <input type="checkbox" id="toggle-seal" class="rounded text-red-600 focus:ring-red-500">
+                    <span class="text-sm font-medium text-gray-700">启用电子印章</span>
+                </label>
+                
+                <!-- 自定义印章配置 -->
+                <div id="seal-config-toggle" class="pl-6 hidden">
+                    <label class="flex items-center space-x-2">
+                        <input type="checkbox" id="toggle-custom-seal" class="rounded text-red-600 focus:ring-red-500">
+                        <span class="text-xs text-gray-600">自定义印章样式</span>
+                    </label>
+                </div>
+
+                <div id="seal-custom-fields" class="pl-6 space-y-3 hidden border-l-2 border-red-100 ml-2 py-2">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500">印章文字</label>
+                        <input type="text" id="input-seal-text" placeholder="留空则同署名" class="mt-1 block w-full border-gray-200 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 text-xs p-1 border">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 flex justify-between">
+                            <span>文字大小</span>
+                            <span id="val-seal-font-size">20px</span>
+                        </label>
+                        <input type="range" id="input-seal-font-size" min="10" max="30" value="20" class="w-full h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-red-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 flex justify-between">
+                            <span>五角星大小</span>
+                            <span id="val-seal-star-size">1.0</span>
+                        </label>
+                        <input type="range" id="input-seal-star-size" min="0.5" max="2.0" step="0.1" value="1.0" class="w-full h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-red-600">
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700">成文日期</label>
+                <input type="text" id="input-date" placeholder="2024年2月10日" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm p-2 border">
+            </div>
+
+            <hr>
+
+            <div class="space-y-2">
+                <label class="flex items-center space-x-2">
+                    <input type="checkbox" id="toggle-footer" checked class="rounded text-red-600 focus:ring-red-500">
+                    <span class="text-sm font-medium text-gray-700">启用版记 (抄送/印发)</span>
+                </label>
+            </div>
+
+            <div id="footer-fields" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">抄送机关</label>
+                    <input type="text" id="input-copy-to" placeholder="中央办公厅，国务院办公厅。" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm p-2 border">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">印发机关</label>
+                    <input type="text" id="input-print-office" placeholder="中共中央办公厅秘书局" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm p-2 border">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">印发日期</label>
+                    <input type="text" id="input-print-date" placeholder="2024年2月10日印发" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm p-2 border">
+                </div>
+            </div>
+
+            <div class="pt-4 flex flex-col space-y-2">
+                <button type="button" id="btn-export-pdf" class="w-full bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition font-bold">直接导出 PDF 文件</button>
+                <button type="button" onclick="window.print()" class="w-full bg-gray-600 text-white px-4 py-2 rounded-md hover:bg-gray-700 transition">浏览器打印 (Ctrl+P)</button>
+                <button type="reset" class="w-full px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition text-sm">清空所有内容</button>
+            </div>
+        </form>
+    </aside>
+
+    <!-- 右侧预览区域 -->
+    <main class="flex-1 p-8 flex justify-center overflow-y-auto bg-gray-200">
+        <div id="paper-container" class="bg-white shadow-2xl relative">
+            <!-- 页面内容将由 JavaScript 动态生成 -->
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
