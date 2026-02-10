@@ -51,8 +51,56 @@
             </div>
 
             <div>
-                <label class="block text-sm font-medium text-gray-700">正文内容</label>
+                <label class="block text-sm font-medium text-gray-700 flex justify-between">
+                    <span>正文内容</span>
+                    <button type="button" id="btn-ai-gen" class="text-xs text-red-600 hover:text-red-700 font-bold flex items-center">
+                        <span class="mr-1">✨ AI 助手生成</span>
+                    </button>
+                </label>
                 <textarea id="input-content" rows="10" placeholder="请输入正文内容..." class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm p-2 border"></textarea>
+            </div>
+
+            <!-- AI 生成弹窗 -->
+            <div id="ai-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+                <div class="bg-white rounded-lg shadow-xl w-full max-w-md overflow-hidden">
+                    <div class="p-4 border-b flex justify-between items-center bg-red-50">
+                        <h3 class="font-bold text-red-800">AI 公文文案助手</h3>
+                        <button type="button" id="btn-close-ai" class="text-gray-400 hover:text-gray-600">&times;</button>
+                    </div>
+                    <div class="p-4 space-y-4">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">生成要求 (提示词)</label>
+                            <textarea id="ai-prompt" rows="3" placeholder="例如：写一个关于端午节放假通知，要求语气正式，包含放假时间和安全提醒。" class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-red-500 focus:border-red-500"></textarea>
+                        </div>
+                        
+                        <div class="bg-gray-50 p-3 rounded-md space-y-2 border border-gray-200">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-gray-600">API 设置</span>
+                                <button type="button" id="btn-toggle-api" class="text-[10px] text-blue-600 hover:underline">显示/隐藏设置</button>
+                            </div>
+                            <div id="ai-api-settings" class="space-y-2 hidden">
+                                <div>
+                                    <label class="block text-[10px] text-gray-500">Base URL</label>
+                                    <input type="text" id="ai-base-url" value="https://api.openai.com/v1" class="w-full border border-gray-300 rounded p-1 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-gray-500">API Key</label>
+                                    <input type="password" id="ai-api-key" placeholder="sk-..." class="w-full border border-gray-300 rounded p-1 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-gray-500">Model Name</label>
+                                    <input type="text" id="ai-model" value="gpt-3.5-turbo" class="w-full border border-gray-300 rounded p-1 text-xs">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" id="btn-do-ai-gen" class="w-full bg-red-600 text-white py-2 rounded-md hover:bg-red-700 transition font-bold disabled:bg-gray-400">
+                            开始生成文案
+                        </button>
+                        
+                        <div id="ai-status" class="text-center text-xs text-gray-500 hidden italic">正在思考中，请稍候...</div>
+                    </div>
+                </div>
             </div>
 
             <div>

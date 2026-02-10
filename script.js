@@ -9,6 +9,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const footerFields = document.getElementById('footer-fields');
     const btnExportPdf = document.getElementById('btn-export-pdf');
 
+    // AI 相关元素
+    const btnAiGen = document.getElementById('btn-ai-gen');
+    const aiModal = document.getElementById('ai-modal');
+    const btnCloseAi = document.getElementById('btn-close-ai');
+    const btnDoAiGen = document.getElementById('btn-do-ai-gen');
+    const btnToggleApi = document.getElementById('btn-toggle-api');
+    const aiApiSettings = document.getElementById('ai-api-settings');
+    const aiStatus = document.getElementById('ai-status');
+    const aiPrompt = document.getElementById('ai-prompt');
+    const aiBaseUrl = document.getElementById('ai-base-url');
+    const aiApiKey = document.getElementById('ai-api-key');
+    const aiModel = document.getElementById('ai-model');
+
     const inputs = {
         header: document.getElementById('input-header'),
         serial: document.getElementById('input-serial'),
@@ -79,6 +92,82 @@ document.addEventListener('DOMContentLoaded', () => {
     inputs.sealStarSize.addEventListener('input', (e) => {
         document.getElementById('val-seal-star-size').textContent = e.target.value;
         render();
+    });
+
+    // AI 事件处理
+    btnAiGen.addEventListener('click', () => {
+        aiModal.classList.remove('hidden');
+    });
+
+    btnCloseAi.addEventListener('click', () => {
+        aiModal.classList.add('hidden');
+    });
+
+    btnToggleApi.addEventListener('click', () => {
+        aiApiSettings.classList.toggle('hidden');
+    });
+
+    btnDoAiGen.addEventListener('click', async () => {
+        const prompt = aiPrompt.value.trim();
+        const baseUrl = aiBaseUrl.value.trim();
+        const apiKey = aiApiKey.value.trim();
+        const model = aiModel.value.trim();
+
+        if (!prompt) {
+            alert('请输入生成要求');
+            return;
+        }
+        if (!apiKey) {
+            alert('请输入 API Key');
+            aiApiSettings.classList.remove('hidden');
+            return;
+        }
+
+        btnDoAiGen.disabled = true;
+        aiStatus.classList.remove('hidden');
+
+        try {
+            const response = await fetch(`${baseUrl}/chat/completions`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${apiKey}`
+                },
+                body: JSON.stringify({
+                    model: model,
+                    messages: [
+                        {
+                            role: "system",
+                            content: "你是一个专业的公文写作专家。请根据用户的要求，写一份正式的党政机关公文正文内容。要求：1. 语言严谨、正式。2. 符合 GB/T 9704-2012 标准的行文风格。3. 直接返回正文内容，不要包含标题、署名、日期等（这些由生成器自动处理）。"
+                        },
+                        {
+                            role: "user",
+                            content: prompt
+                        }
+                    ],
+                    temperature: 0.7
+                })
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.error?.message || '请求失败');
+            }
+
+            const data = await response.json();
+            const content = data.choices[0].message.content.trim();
+            
+            inputs.content.value = content;
+            render();
+            aiModal.classList.add('hidden');
+            aiPrompt.value = '';
+        } catch (error) {
+            console.error('AI Generation Error:', error);
+            alert(`生成失败: ${error.message}`);
+        } finally {
+            btnDoAiGen.disabled = false;
+            aiStatus.classList.add('hidden');
+        }
     });
 
     // 渲染逻辑
