@@ -39,7 +39,8 @@ document.addEventListener('DOMContentLoaded', () => {
         printDate: document.getElementById('input-print-date'),
         sealText: document.getElementById('input-seal-text'),
         sealFontSize: document.getElementById('input-seal-font-size'),
-        sealStarSize: document.getElementById('input-seal-star-size')
+        sealStarSize: document.getElementById('input-seal-star-size'),
+        filename: document.getElementById('input-filename')
     };
 
     const defaults = {
@@ -201,6 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 3. 渲染正文内容 (处理分页)
         const contentLines = inputs.content.value.split('\n');
+        
         contentLines.forEach(line => {
             if (line.trim() === '') {
                 bodySection.appendChild(document.createElement('br'));
@@ -212,11 +214,14 @@ document.addEventListener('DOMContentLoaded', () => {
             bodySection.appendChild(p);
 
             // 检查溢出
+            // 注意：这里我们不直接在内容循环中检查版记，因为版记只在最后一页
+            // 但如果当前就是第一页且内容不多，版记会出现在这页。
+            // 实际上，内容分页通常不需要考虑版记，除非内容已经到了最后一页。
+            // 为了简化，我们让内容先分，最后由署名和版记逻辑来决定是否由于它们导致再次分页。
             if (isOverflow(currentPage)) {
-                // 如果当前段落导致溢出，将其移动到新页面
                 bodySection.removeChild(p);
                 currentPageIndex++;
-                currentPage = createPage(currentPageIndex, false); // 续页不带版头
+                currentPage = createPage(currentPageIndex, false);
                 paperContainer.appendChild(currentPage);
                 const nextBody = currentPage.querySelector('.body-section');
                 nextBody.appendChild(p);
@@ -248,20 +253,10 @@ document.addEventListener('DOMContentLoaded', () => {
         
         sigSection.innerHTML = sigHtml;
         
-        // 检查署名是否溢出
-        const activeBody = paperContainer.lastElementChild.querySelector('.body-section');
-        activeBody.appendChild(sigSection);
-        if (isOverflow(paperContainer.lastElementChild)) {
-            activeBody.removeChild(sigSection);
-            currentPageIndex++;
-            currentPage = createPage(currentPageIndex, false);
-            paperContainer.appendChild(currentPage);
-            currentPage.querySelector('.body-section').appendChild(sigSection);
-        }
-
-        // 5. 渲染版记 (仅在最后一页底部)
+        // 5. 渲染版记 (先准备好，用于溢出检查)
+        let footer = null;
         if (toggleFooter.checked) {
-            const footer = document.createElement('div');
+            footer = document.createElement('div');
             footer.className = 'footer-section';
             footer.innerHTML = `
                 <div class="copy-to">抄送：<span>${inputs.copyTo.value}</span></div>
@@ -270,15 +265,42 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div>${inputs.printDate.value}</div>
                 </div>
             `;
-            paperContainer.lastElementChild.appendChild(footer);
-            
-            // 如果版记导致最后一页溢出，则再开一页专门放版记
-            if (isOverflow(paperContainer.lastElementChild)) {
-                paperContainer.lastElementChild.removeChild(footer);
+        }
+
+        // 检查署名是否溢出
+        const checkPageOverflow = (page) => {
+            if (footer) {
+                page.appendChild(footer);
+                const overflow = isOverflow(page);
+                page.removeChild(footer);
+                return overflow;
+            }
+            return isOverflow(page);
+        };
+
+        let lastPage = paperContainer.lastElementChild;
+        let activeBody = lastPage.querySelector('.body-section');
+        activeBody.appendChild(sigSection);
+
+        if (checkPageOverflow(lastPage)) {
+            activeBody.removeChild(sigSection);
+            currentPageIndex++;
+            lastPage = createPage(currentPageIndex, false);
+            paperContainer.appendChild(lastPage);
+            activeBody = lastPage.querySelector('.body-section');
+            activeBody.appendChild(sigSection);
+        }
+
+        // 最后添加版记
+        if (footer) {
+            lastPage.appendChild(footer);
+            // 如果加了版记后还是溢出（虽然 checkPageOverflow 检查过，但以防万一）
+            if (isOverflow(lastPage)) {
+                lastPage.removeChild(footer);
                 currentPageIndex++;
-                currentPage = createPage(currentPageIndex, false);
-                paperContainer.appendChild(currentPage);
-                currentPage.appendChild(footer);
+                lastPage = createPage(currentPageIndex, false);
+                paperContainer.appendChild(lastPage);
+                lastPage.appendChild(footer);
             }
         }
     }
@@ -296,12 +318,21 @@ document.addEventListener('DOMContentLoaded', () => {
             
             document.getElementById('val-header-font-size').textContent = `${headerFontSize}pt`;
 
-            html += `
-                <div class="header-section">
-                    <div class="top-meta flex justify-between">
+            // 只有当份号或紧急程度有值时才显示 top-meta 区域
+            const hasTopMeta = inputs.serial.value.trim() !== '' || inputs.urgency.value.trim() !== '';
+            let topMetaHtml = '';
+            if (hasTopMeta) {
+                topMetaHtml = `
+                    <div class="top-meta">
                         <div class="serial-number">${inputs.serial.value}</div>
                         <div class="urgency">${inputs.urgency.value}</div>
                     </div>
+                `;
+            }
+
+            html += `
+                <div class="header-section">
+                    ${topMetaHtml}
                     <div class="red-head-title" style="font-size: ${headerFontSize}pt; white-space: ${isHeaderWrap ? 'normal' : 'nowrap'}">
                         ${headerValue}
                     </div>
@@ -317,7 +348,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         html += `<div class="body-section"></div>`;
-        html += `<div class="page-number">${index}</div>`;
         
         page.innerHTML = html;
         return page;
@@ -382,20 +412,43 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // PDF 导出功能
     btnExportPdf.addEventListener('click', () => {
-        const element = document.getElementById('paper-container');
+        const container = document.getElementById('paper-container');
+        const customFilename = inputs.filename.value.trim();
+        const defaultFilename = inputs.title.value || '红头文件';
+        const finalFilename = customFilename ? (customFilename.endsWith('.pdf') ? customFilename : customFilename + '.pdf') : defaultFilename + '.pdf';
+
+        // 导出前优化：克隆容器并处理 SVG
+        const element = container.cloneNode(true);
+        
+        // 修复：确保 SVG 在导出时有明确的宽度和高度，并处理透明度
+        element.querySelectorAll('svg').forEach(svg => {
+            svg.setAttribute('width', '150'); // 对应约 40mm
+            svg.setAttribute('height', '150');
+        });
+
         const opt = {
             margin: 0,
-            filename: `${inputs.title.value || '红头文件'}.pdf`,
+            filename: finalFilename,
             image: { type: 'jpeg', quality: 0.98 },
-            html2canvas: { scale: 2, useCORS: true, logging: false },
-            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            html2canvas: { 
+                scale: 2, 
+                useCORS: true, 
+                logging: false,
+                letterRendering: true,
+                scrollY: 0, // 修复留白：强制滚动条位置为0
+                scrollX: 0
+            },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            pagebreak: { mode: ['css', 'legacy'] } // 确保分页符生效
         };
 
         // 导出前可以简单提示
         btnExportPdf.textContent = '正在生成...';
         btnExportPdf.disabled = true;
 
-        html2pdf().set(opt).from(element).save().then(() => {
+        html2pdf().set(opt).from(element).toPdf().get('pdf').then((pdf) => {
+            // 这里可以做额外的 PDF 处理
+        }).save().then(() => {
             btnExportPdf.textContent = '直接导出 PDF 文件';
             btnExportPdf.disabled = false;
         });

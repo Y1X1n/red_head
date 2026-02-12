@@ -188,9 +188,17 @@
                 </div>
             </div>
 
-            <div class="pt-4 flex flex-col space-y-2">
-                <button type="button" id="btn-export-pdf" class="w-full bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition font-bold">直接导出 PDF 文件</button>
-                <button type="button" onclick="window.print()" class="w-full bg-gray-600 text-white px-4 py-2 rounded-md hover:bg-gray-700 transition">浏览器打印 (Ctrl+P)</button>
+            <div class="pt-4 border-t space-y-3">
+                <button type="button" id="btn-export-pdf" class="w-full bg-red-600 text-white py-2 rounded-md hover:bg-red-700 transition font-bold">
+                    直接导出 PDF 文件
+                </button>
+                <div class="flex items-center space-x-2">
+                    <label class="text-[10px] text-gray-500 whitespace-nowrap">文件名:</label>
+                    <input type="text" id="input-filename" placeholder="不填则默认为标题" class="flex-1 border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 text-[10px] p-1 border">
+                </div>
+                <button type="button" onclick="window.print()" class="w-full bg-gray-100 text-gray-700 py-2 rounded-md hover:bg-gray-200 transition text-sm">
+                    浏览器原生打印 (备用)
+                </button>
                 <button type="reset" class="w-full px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition text-sm">清空所有内容</button>
             </div>
         </form>

@@ -100,7 +100,6 @@ body {
 /* 版头区域 */
 .header-section {
     position: relative;
-    height: 70mm; /* 版头固定高度 */
     display: flex;
     flex-direction: column;
 }
@@ -108,7 +107,14 @@ body {
 .top-meta {
     font-family: 'HeiTi', sans-serif;
     font-size: 14pt;
-    height: 20mm;
+    min-height: 0;
+    margin-bottom: 2mm;
+    display: flex;
+    justify-content: space-between;
+}
+
+.top-meta:empty {
+    display: none;
 }
 
 .red-head-title {
@@ -120,7 +126,7 @@ body {
     letter-spacing: 1mm;
     font-weight: bold; /* 小标宋通常较粗 */
     margin-bottom: 5mm;
-    padding-top: 10mm;
+    padding-top: 5mm; /* 稍微减少顶部内边距 */
 }
 
 .red-line-container {
@@ -142,7 +148,7 @@ body {
 
 /* 主体区域 */
 .body-section {
-    margin-top: 10mm;
+    flex: 1;
 }
 
 .doc-title {
@@ -150,6 +156,7 @@ body {
     font-size: 22pt;
     text-align: center;
     line-height: 1.4;
+    margin-top: 15mm; /* 增加标题顶部的外边距，确保与红线有固定间距 */
     margin-bottom: 15mm;
     padding: 0 10mm;
     font-weight: bold;
@@ -200,7 +207,7 @@ body {
     height: 40mm;
     z-index: 1;
     pointer-events: none;
-    opacity: 0.85;
+    opacity: 1; /* 修复导出：确保印章完全不透明，提高导出成功率 */
 }
 
 .seal-svg {
@@ -218,14 +225,13 @@ body {
 
 /* 版记区域 */
 .footer-section {
-    position: absolute;
-    bottom: var(--margin-bottom);
-    left: var(--margin-left);
-    right: var(--margin-right);
+    margin-top: auto;
     border-top: 0.5mm solid black;
     border-bottom: 0.5mm solid black;
     padding: 2mm 0;
     font-size: 14pt;
+    width: 100%;
+    background: white;
 }
 
 .copy-to {
@@ -239,13 +245,4 @@ body {
     justify-content: space-between;
 }
 
-.page-number {
-    position: absolute;
-    bottom: 15mm;
-    left: 0;
-    right: 0;
-    text-align: center;
-    font-family: 'FangSong';
-    font-size: 14pt;
-}
 
