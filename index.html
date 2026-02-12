@@ -18,6 +18,19 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700">发文机关标志 (红头文字)</label>
                 <input type="text" id="input-header" placeholder="例如：中共中央办公厅" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 sm:text-sm p-2 border">
+                <div class="mt-2 flex items-center space-x-4">
+                    <div class="flex-1">
+                        <label class="block text-[10px] text-gray-500 flex justify-between">
+                            <span>字体大小</span>
+                            <span id="val-header-font-size">55pt</span>
+                        </label>
+                        <input type="range" id="input-header-font-size" min="20" max="100" value="55" class="w-full h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-red-600">
+                    </div>
+                    <label class="flex items-center space-x-1 pt-4">
+                        <input type="checkbox" id="toggle-header-wrap" checked class="rounded text-red-600 focus:ring-red-500 h-3 w-3">
+                        <span class="text-[10px] text-gray-500">自动换行</span>
+                    </label>
+                </div>
             </div>
             
             <div class="grid grid-cols-2 gap-4">

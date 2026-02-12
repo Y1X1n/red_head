@@ -24,6 +24,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const inputs = {
         header: document.getElementById('input-header'),
+        headerFontSize: document.getElementById('input-header-font-size'),
+        headerWrap: document.getElementById('toggle-header-wrap'),
         serial: document.getElementById('input-serial'),
         urgency: document.getElementById('input-urgency'),
         docNo: document.getElementById('input-doc-no'),
@@ -62,7 +64,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 监听输入
     Object.values(inputs).forEach(input => {
-        input.addEventListener('input', render);
+        if (input) {
+            input.addEventListener('input', render);
+        }
     });
 
     toggleFooter.addEventListener('change', () => {
@@ -286,13 +290,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let html = '';
         if (isFirst) {
+            const headerValue = inputs.header.value || '发文机关标识';
+            const headerFontSize = inputs.headerFontSize.value;
+            const isHeaderWrap = inputs.headerWrap.checked;
+            
+            document.getElementById('val-header-font-size').textContent = `${headerFontSize}pt`;
+
             html += `
                 <div class="header-section">
                     <div class="top-meta flex justify-between">
                         <div class="serial-number">${inputs.serial.value}</div>
                         <div class="urgency">${inputs.urgency.value}</div>
                     </div>
-                    <div class="red-head-title">${inputs.header.value}</div>
+                    <div class="red-head-title" style="font-size: ${headerFontSize}pt; white-space: ${isHeaderWrap ? 'normal' : 'nowrap'}">
+                        ${headerValue}
+                    </div>
                     <div class="red-line-container">
                         <div class="doc-no">${inputs.docNo.value}</div>
                         <hr class="red-line">
